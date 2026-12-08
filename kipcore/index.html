@@ -277,7 +277,7 @@
 // Authentication: Deriv Personal Access Token (PAT) + built-in Deriv App ID (Deriv-App-ID header), per the Deriv Options REST API.
 // Deriv endpoints: GET /trading/v1/options/accounts, POST /trading/v1/options/accounts/{accountId}/otp (returns the authenticated WebSocket URL).
 const DERIV_APP_ID='34Q9naZkom6FvX9NFuSEI';
-const DERIV_API_BASE='https://api.derivws.com';
+const DERIV_API_BASE=/staging|localhost/i.test(window.location.hostname)?'https://staging-api.derivws.com':'https://api.derivws.com';
 let patToken='';             // the PAT pasted by the user; held in memory only
 const $=id=>document.getElementById(id);
 const LEGS=[{key:'buy',n:1,label:'BUY'},{key:'sell',n:2,label:'SELL'}];
@@ -443,7 +443,7 @@ async function loadAccounts(){const r=await derivApi('/trading/v1/options/accoun
 
 async function connect(){
   if(connecting)return;if(isLive()){log('Already connected to '+conn.account.account_id+'.');return;}
-  const auth=getSharedAuth();if(!auth){setStatus('Sign in through Kipbots to connect your Deriv account.');log('Opening Kipbots login. Sign in there, then return to Kipcore.');window.location.href='/kipbots/';return;}
+  const auth=getSharedAuth();if(!auth){localStorage.setItem('kipcore_return_after_login','1');setStatus('Opening Kipbots login…');log('Sign in through Kipbots. You will return here automatically.');window.location.href='/kipbots/';return;}
   connecting=true;renderStatus();
   try{
     patToken=auth.access_token;const sharedType=localStorage.getItem('account_type'),sharedLogin=localStorage.getItem('active_loginid');
