@@ -22,7 +22,7 @@ The existing bot `.env.production`/Netlify environment setup may provide additio
 Use Node.js 22.12 or later:
 
 - Install dependencies with `npm install`.
-- Run the bot development server with `npm run dev`.
+- Run the bot development server with `npm run dev`; it is available at `http://localhost:4003/kipbots/`.
 - Create the combined production output with `npm run build:combined`.
 
 Rsbuild emits Kipbots into `dist/kipbots`; the assembly script places Kipcore at `dist/index.html` and copies its static assets to the root.
