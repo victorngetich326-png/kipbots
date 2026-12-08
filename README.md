@@ -5,13 +5,13 @@ This repository deploys two Deriv trading tools as one site:
 - **Kipcore** is the primary landing page and hedging interface at `/`.
 - **Kipbots** is the secondary Deriv Blockly strategy builder at `/kipbots/`.
 
-The Kipbots React/Rsbuild app retains its own Deriv OAuth and WebSocket application flow. Kipcore keeps its existing PAT-based Deriv connection. The two interfaces are separate pages and do not share tokens or trading state.
+Both interfaces use Kipbots' existing Deriv OAuth login and the same selected Deriv account. Kipcore reads the OAuth access token and account selection stored by Kipbots, then uses the same DerivWS account and OTP endpoints for its trading connection. The existing Kipcore and Kipbots trading interfaces remain separate pages; each maintains its own live WebSocket connection.
 
 ## Build and deploy on Netlify
 
 1. Connect this repository (or the integration branch) to Netlify.
 2. Set the build command to `npm run build:combined` and publish directory to `dist` (these are already configured in `netlify.toml`).
-3. Set the required Kipbots build environment variable `NEXT_PUBLIC_DERIV_APP_ID` to the Deriv app ID registered for Kipbots. Keep credentials and PATs out of source control.
+3. Set the required build environment variable `NEXT_PUBLIC_DERIV_APP_ID` to the Deriv app ID registered for Kipbots. Keep credentials and access tokens out of source control.
 4. In the Deriv app registration used by Kipbots, add the exact deployed redirect URL: `https://YOUR-SITE-DOMAIN/kipbots/`. OAuth callback handling and login generation now use that path.
 5. Deploy. Kipcore opens at the site root; its **Kipbots** button opens `/kipbots/`.
 
@@ -29,4 +29,4 @@ Rsbuild emits Kipbots into `dist/kipbots`; the assembly script places Kipcore at
 
 ## Important
 
-This is an interface integration only. It does not promise profitable trades or change Deriv contract execution. Test both apps on a Deriv demo account before using a real account.
+Kipcore redirects users to Kipbots for sign-in when no valid OAuth session exists, then returns them to Kipcore after authentication. Both apps share the OAuth session and selected account; they still open separate authenticated WebSocket connections. This integration does not promise profitable trades or change Deriv contract execution. Test both apps on a Deriv demo account before using a real account.
