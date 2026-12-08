@@ -93,6 +93,7 @@ export default defineConfig({
   },
   html: { template: './index.html' },
   server: {
+    base: isStaticBuild ? '/bot/preview' : '/kipbots',
     compress: true,
   },
   dev: { hmr: true },
