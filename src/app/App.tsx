@@ -107,6 +107,10 @@ function App() {
                 console.error('OAuth callback error:', error);
             } finally {
                 cleanupUrl(`${window.location.origin}/kipbots/`);
+            if (localStorage.getItem('kipcore_return_after_login') === '1') {
+                localStorage.removeItem('kipcore_return_after_login');
+                window.location.replace('/');
+            }
             }
         };
 
