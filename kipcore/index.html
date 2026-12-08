@@ -552,6 +552,7 @@ async function switchAccount(type,accountId){
   if(type==='real'&&!confirm('Switch to REAL account '+target.account_id+' ('+target.currency+', last balance '+Number(target.balance).toFixed(2)+')?\n\nAll trades after this point use REAL MONEY. Automation is stopped and will not restart by itself.')){log('Switch to REAL cancelled. Staying on '+(conn?conn.account.account_id:'current selection')+'.');populateAccountSelect();renderStatus();return;}
   if(openLegs.length){activePair=null;cycleBusy=false;renderLegs();}
   selectedType=type;selectedAccountId=target.account_id;
+  localStorage.setItem('account_type',type);localStorage.setItem('active_loginid',target.account_id);
   sessionNet=0;completedPairs=0;martingaleLevel=0;currentStakes=[...baseStakes];
   clearHalt(true);
   log('Switching to '+type.toUpperCase()+' account '+target.account_id+'. Session counters reset for the new account.');
