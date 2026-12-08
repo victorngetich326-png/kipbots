@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kipcore Hedging — Automated Deriv Hedging Bot &amp; SmartTrader Tool</title>
-<meta name="description" content="Kipcore Hedging is a free Deriv trading bot: submit two opposing SmartTrader orders back-to-back, automate hedging, watch live charts and track combined profit.">
+<meta name="description" content="Kipcore Hedging is a Deriv trading bot using the shared Kipbots OAuth login: submit opposing SmartTrader orders, automate hedging, watch live charts and track combined profit.">
 <meta name="keywords" content="Kipcore Hedging, Kipcore, Kipcore trading bot, Kipcore Deriv bot, Deriv SmartTrader platform, automated Deriv hedging, Deriv trading tools, Deriv bot, Deriv hedging bot, Deriv synthetic indices, Deriv options trading">
 <meta name="author" content="Kipcore Hedging">
 <meta name="application-name" content="Kipcore Hedging">
@@ -264,7 +264,7 @@
 
   <h3>Frequently asked questions</h3>
   <details><summary>What is Kipcore Hedging?</summary><p>Kipcore Hedging is a free, browser-based Deriv trading bot. It submits two opposing Deriv SmartTrader orders back-to-back (BUY BOTH) and can repeat hedged pairs automatically, with profit and loss limits, hedge recovery, live candle charts and a Combined Profit Monitor.</p></details>
-  <details><summary>How does Kipcore connect to Deriv?</summary><p>You paste your own Deriv Personal Access Token (PAT) and press CONNECT. The token is kept only in the page's memory and is sent only to Deriv's official API. Kipcore has no separate login and does not store your token.</p></details>
+  <details><summary>How does Kipcore connect to Deriv?</summary><p>You paste your own Deriv Kipbots OAuth login and press CONNECT. The token is kept only in the page's memory and is sent only to Deriv's official API. Kipcore has no separate login and does not store your token.</p></details>
   <details><summary>Which Deriv markets and contract types does the Kipcore trading bot support?</summary><p>Synthetic indices (Step, Volatility, Jump, Daily Reset and Basket indices), Forex, Commodities and Stock Indices, with Deriv SmartTrader contract types including Rise/Fall, Higher/Lower, Touch/No Touch, digit contracts, Ends/Stays Between, Asians, Resets, High/Low Ticks and Only Ups/Downs, as offered by Deriv for each symbol.</p></details>
   <details><summary>Can I test Kipcore Hedging without real money?</summary><p>Yes. Kipcore starts on your Deriv DEMO account. Switching to a REAL account requires an explicit confirmation.</p></details>
 
@@ -452,7 +452,7 @@ async function connect(){
     const account=list.find(a=>a.account_id===selectedAccountId)||list[0];selectedAccountId=account.account_id;populateAccountSelect();await openAccount(account);
   }catch(e){handleConnectError(e);}finally{connecting=false;renderStatus();}
 }
-function handleConnectError(e){closeConnection('connection failed');setStatus('Not connected ('+selectedType.toUpperCase()+' selected)\n'+e.message);log('Connection error: '+e.message);if(e.status===401)log('Your Deriv PAT was rejected. Paste a valid PAT and press CONNECT.');renderStatus();}
+function handleConnectError(e){closeConnection('connection failed');setStatus('Not connected ('+selectedType.toUpperCase()+' selected)\n'+e.message);log('Connection error: '+e.message);if(e.status===401)log('Your Kipbots Deriv login was rejected or expired. Sign in again through Kipbots, then reconnect.');renderStatus();}
 
 // Opens an authorised WebSocket for exactly one account and verifies it before trading is allowed.
 async function openAccount(account,{reconnect=false}={}){
