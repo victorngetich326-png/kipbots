@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://kipcorehedging.netlify.app/sitemap.xml

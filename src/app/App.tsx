@@ -28,8 +28,8 @@ const LanguageHandler = ({ children }: { children: React.ReactNode }) => {
 
 // The static preview build is served under /bot/preview (see rsbuild.config.ts
 // assetPrefix), so React Router must resolve routes under that prefix. Standalone
-// In the combined Kipcore deployment, the bot is served from /kipbots.
-const routerBasename = isPreviewMode() ? PREVIEW_BASE_PATH : '/kipbots';
+// partner deploys are served at the root, so no basename there.
+const routerBasename = isPreviewMode() ? PREVIEW_BASE_PATH : undefined;
 
 const router = createBrowserRouter(
     createRoutesFromElements(
@@ -83,7 +83,7 @@ function App() {
             try {
                 const authInfo = await handleOAuthCallback(window.location.href, {
                     clientId: process.env.NEXT_PUBLIC_DERIV_APP_ID || '',
-                    redirectUri: `${window.location.origin}/kipbots/`,
+                    redirectUri: window.location.origin,
                     scopes: 'trade',
                 });
 
@@ -106,11 +106,7 @@ function App() {
             } catch (error) {
                 console.error('OAuth callback error:', error);
             } finally {
-                cleanupUrl(`${window.location.origin}/kipbots/`);
-            if (localStorage.getItem('kipcore_return_after_login') === '1') {
-                localStorage.removeItem('kipcore_return_after_login');
-                window.location.replace('/');
-            }
+                cleanupUrl(window.location.origin);
             }
         };
 
