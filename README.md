@@ -7,15 +7,15 @@ This repository deploys two Deriv trading tools as one site:
 
 Both interfaces use Kipbots' existing Deriv OAuth login and the same selected Deriv account. Kipcore reads the OAuth access token and account selection stored by Kipbots, then uses the same DerivWS account and OTP endpoints for its trading connection. The existing Kipcore and Kipbots trading interfaces remain separate pages; each maintains its own live WebSocket connection.
 
-## Build and deploy on Netlify
+## Build and deploy on Vercel
 
-1. Connect this repository (or the integration branch) to Netlify.
-2. Set the build command to `npm run build:combined` and publish directory to `dist` (these are already configured in `netlify.toml`).
-3. Set the required build environment variable `NEXT_PUBLIC_DERIV_APP_ID` to the Deriv app ID registered for Kipbots. Keep credentials and access tokens out of source control.
-4. In the Deriv app registration used by Kipbots, add the exact deployed redirect URL: `https://YOUR-SITE-DOMAIN/kipbots/`. OAuth callback handling and login generation now use that path.
-5. Deploy. Kipcore opens at the site root; its **Kipbots** button opens `/kipbots/`.
+1. Import this repository into Vercel and use the `main` branch.
+2. Vercel uses `vercel.json`: build command `npm run build:combined`, output directory `dist`.
+3. In Vercel Project Settings → Environment Variables, set `NEXT_PUBLIC_DERIV_APP_ID` to the Deriv app ID registered for Kipbots. Also set the same `NEXT_PUBLIC_DERIV_ENV` value used by the existing Kipbots deployment. Keep credentials and access tokens out of source control.
+4. In the Deriv app registration used by Kipbots, add the exact production redirect URL: `https://YOUR-KIPBOTS-DOMAIN/kipbots/`. OAuth callback handling and login generation use that path.
+5. Deploy. Kipcore opens at the site root; its **Kipbots** button opens `/kipbots/`. Vercel serves Kipcore from `dist/index.html` and routes Kipbots app paths to `dist/kipbots/index.html`.
 
-The existing bot `.env.production`/Netlify environment setup may provide additional build values such as `NEXT_PUBLIC_DERIV_ENV`, `NEXT_PUBLIC_DERIV_REFERRAL_LINK`, and optional Google Drive credentials. Google Drive remains disabled unless its three credentials are configured.
+The existing bot environment setup may provide additional build values such as `NEXT_PUBLIC_DERIV_ENV`, `NEXT_PUBLIC_DERIV_REFERRAL_LINK`, and optional Google Drive credentials. Google Drive remains disabled unless its three credentials are configured.
 
 ## Local development
 
