@@ -1,0 +1,31 @@
+{
+  "buildCommand": "npm run build:combined",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/kipbots",
+      "destination": "/kipbots/",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/kipbots/:path*",
+      "destination": "/kipbots/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    },
+    {
+      "source": "/kipbots/:path*",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    }
+  ]
+}
