@@ -16,19 +16,29 @@
     {
       "source": "/kipbots/preview/",
       "destination": "/kipbots/index.html"
+    },
+    {
+      "source": "/kipbots/:path*",
+      "destination": "/kipbots/index.html"
     }
   ],
   "headers": [
     {
       "source": "/",
       "headers": [
-        { "key": "Cache-Control", "value": "no-store" }
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
       ]
     },
     {
       "source": "/kipbots/:path*",
       "headers": [
-        { "key": "Cache-Control", "value": "no-store" }
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
       ]
     }
   ]
