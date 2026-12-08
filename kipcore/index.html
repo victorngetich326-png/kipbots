@@ -1164,6 +1164,6 @@ $('c1').addEventListener('change',onTradeTypeChange);$('c2').addEventListener('c
 for(const id of ['b1','lb1','b2','lb2'])$(id).addEventListener('input',()=>{delete $(id).dataset.auto;});
 window.addEventListener('beforeunload',ev=>{const open=activePair&&Object.values(activePair.legs).some(l=>l.contractId&&!l.settled);if(open){ev.preventDefault();ev.returnValue='';}});
 window.addEventListener('pagehide',()=>closeConnection('page closed'));
-log('KIPCORE loaded. Choose DEMO or REAL, paste your Deriv PAT and press CONNECT. Default market: Step Index 400; duration: 6 minutes for each position (set separately under Position #1 and Position #2).');updateMetrics();renderStatus();
+log('KIPCORE loaded. Shared Kipbots Deriv login is used for both apps. Default market: Step Index 400; duration: 6 minutes for each position (set separately under Position #1 and Position #2).');updateMetrics();renderStatus();if(getSharedAuth())connect();
 </script>
 </body></html>
