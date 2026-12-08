@@ -28,7 +28,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kipcore Hedging">
 <meta property="og:title" content="Kipcore Hedging — Automated Deriv Hedging Bot &amp; SmartTrader Tool">
-<meta property="og:description" content="Submit two opposing Deriv SmartTrader orders back-to-back, automate hedging, follow live candle charts and manage combined profit — all from your browser with your Deriv Personal Access Token.">
+<meta property="og:description" content="Submit two opposing Deriv SmartTrader orders back-to-back, automate hedging, follow live candle charts and manage combined profit — all from your browser with your Kipbots Deriv login.">
 <meta property="og:url" content="https://kipcorehedging.netlify.app/">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://kipcorehedging.netlify.app/og-image.png">
@@ -84,7 +84,7 @@
       "screenshot": "https://kipcorehedging.netlify.app/og-image.png",
       "description": "Kipcore Hedging is a browser-based trading tool for Deriv Options. It connects with a Deriv Personal Access Token (PAT), submits two opposing SmartTrader orders back-to-back (BUY BOTH) with separate durations, and adds automated hedging, hedge recovery, profit and loss limits, Smart Martingale, live 1-minute candle charts and a Combined Profit Monitor for contracts opened manually on Deriv.",
       "featureList": [
-        "Connects to Deriv with a Personal Access Token (PAT)",
+        "Uses the shared Kipbots Deriv OAuth login",
         "BUY BOTH: submits two opposing Deriv orders back-to-back",
         "Deriv SmartTrader contract types: Rise/Fall, Higher/Lower, Touch/No Touch, Matches/Differs, Over/Under, Even/Odd, Ends Between/Outside, Stays Between/Goes Outside, Asians, Resets, High/Low Ticks, Only Ups/Downs",
         "Automated hedging with repeat triggers",
@@ -121,7 +121,7 @@
         {
           "@type": "Question",
           "name": "How does Kipcore connect to Deriv?",
-          "acceptedAnswer": { "@type": "Answer", "text": "You paste your own Deriv Personal Access Token (PAT) and press CONNECT. The token is kept only in the page's memory and is sent only to Deriv's official API. Kipcore has no separate login and does not store your token." }
+          "acceptedAnswer": { "@type": "Answer", "text": "Kipcore uses the same Deriv OAuth login and selected account as Kipbots. Sign in through Kipbots once, then return to Kipcore." }
         },
         {
           "@type": "Question",
@@ -162,7 +162,7 @@
 <noscript><div class="noscript-note"><strong>Kipcore Hedging needs JavaScript.</strong> Turn on JavaScript to connect your Deriv account with your Personal Access Token and use the trading tools. You can read about Kipcore Hedging <a href="#about">below</a>.</div></noscript>
 <div class="top">
 <aside class="left" id="leftPanel">
-  <div class="master"><strong>PAT</strong><input id="pat" type="password" placeholder="Paste your Deriv PAT" autocomplete="off" spellcheck="false" aria-label="Deriv Personal Access Token"></div>
+  <div class="master"><strong>LOGIN</strong><input id="pat" type="text" value="Shared Kipbots login" readonly aria-label="Shared Kipbots login"></div>
   <button id="connect">CONNECT</button>
   <div class="acctswitch" role="group" aria-label="Account type"><button id="modeDemo" class="mode demo active" type="button">DEMO</button><button id="modeReal" class="mode real" type="button">REAL</button></div>
   <select id="account" aria-label="Deriv account" style="width:100%;margin-top:6px;display:none"></select>
@@ -426,11 +426,15 @@ function onSocketMessage(c,event){let msg;try{msg=JSON.parse(event.data);}catch{
   if(msg.msg_type==='proposal_open_contract'&&msg.proposal_open_contract){handleContractUpdate(msg.proposal_open_contract);cpmOnContract(msg.proposal_open_contract);kcOnContract(msg.proposal_open_contract);}
   if(msg.error&&!msg.req_id)log('API stream error: '+msg.error.message);
 }
+function getSharedAuth(){
+  try{const info=JSON.parse(localStorage.getItem('auth_info')||'null');if(!info||!info.access_token)return null;if(info.expires_at&&Date.now()>info.expires_at*1000)return null;return info;}catch{return null;}
+}
 async function derivApi(path,options={}){
-  if(!patToken)throw Object.assign(new Error('Paste your Deriv Personal Access Token (PAT) first.'),{status:401});
-  const response=await fetch(DERIV_API_BASE+path,{...options,headers:{...(options.headers||{}),'Content-Type':'application/json','Authorization':'Bearer '+patToken,'Deriv-App-ID':DERIV_APP_ID}});
+  const auth=getSharedAuth();if(!auth)throw Object.assign(new Error('Please sign in once through Kipbots, then return here.'),{status:401});
+  patToken=auth.access_token;
+  const response=await fetch(DERIV_API_BASE+path,{...options,headers:{...(options.headers||{}),'Content-Type':'application/json','Authorization':'Bearer '+patToken}});
   const text=await response.text();let data={};try{data=text?JSON.parse(text):{};}catch{data={message:text.trim()};}
-  if(!response.ok){const m=(Array.isArray(data.errors)&&data.errors[0]&&data.errors[0].message)||data.error||data.message||('Deriv API error '+response.status);throw Object.assign(new Error(response.status===401?'Deriv rejected the PAT ('+m+'). Check the token and its "trade" scope.':m),{status:response.status});}
+  if(!response.ok){const m=(Array.isArray(data.errors)&&data.errors[0]&&data.errors[0].message)||data.error||data.message||('Deriv API error '+response.status);throw Object.assign(new Error(response.status===401?'Your Kipbots Deriv login has expired. Sign in again through Kipbots.':m),{status:response.status});}
   return data;
 }
 function wsType(url){try{const u=new URL(url);if(!/derivws\.com$/.test(u.hostname))return null;if(/\/ws\/demo\/?$/.test(u.pathname))return 'demo';if(/\/ws\/real\/?$/.test(u.pathname))return 'real';}catch{}return null;}
@@ -439,20 +443,15 @@ async function loadAccounts(){const r=await derivApi('/trading/v1/options/accoun
 
 async function connect(){
   if(connecting)return;if(isLive()){log('Already connected to '+conn.account.account_id+'.');return;}
+  const auth=getSharedAuth();if(!auth){setStatus('Sign in through Kipbots to connect your Deriv account.');log('Opening Kipbots login. Sign in there, then return to Kipcore.');window.location.href='/kipbots/';return;}
   connecting=true;renderStatus();
   try{
-    const pat=$('pat').value.trim();
-    if(!pat)throw new Error('Paste your Deriv Personal Access Token (PAT), then press CONNECT.');
-    patToken=pat;
-    setStatus('Checking Deriv PAT…');
-    await loadAccounts();
-    const list=accounts.filter(a=>a.account_type===selectedType);
-    if(!list.length)throw new Error('No '+selectedType.toUpperCase()+' Options account was returned by Deriv for this login.');
-    const account=list.find(a=>a.account_id===selectedAccountId)||list[0];
-    selectedAccountId=account.account_id;populateAccountSelect();
-    await openAccount(account);
-  }catch(e){handleConnectError(e);}
-  finally{connecting=false;renderStatus();}
+    patToken=auth.access_token;const sharedType=localStorage.getItem('account_type'),sharedLogin=localStorage.getItem('active_loginid');
+    if(sharedType==='demo'||sharedType==='real')selectedType=sharedType;if(sharedLogin)selectedAccountId=sharedLogin;
+    setStatus('Using your shared Kipbots Deriv login…');await loadAccounts();
+    const list=accounts.filter(a=>a.account_type===selectedType);if(!list.length)throw new Error('No '+selectedType.toUpperCase()+' Options account was returned for your Kipbots login.');
+    const account=list.find(a=>a.account_id===selectedAccountId)||list[0];selectedAccountId=account.account_id;populateAccountSelect();await openAccount(account);
+  }catch(e){handleConnectError(e);}finally{connecting=false;renderStatus();}
 }
 function handleConnectError(e){closeConnection('connection failed');setStatus('Not connected ('+selectedType.toUpperCase()+' selected)\n'+e.message);log('Connection error: '+e.message);if(e.status===401)log('Your Deriv PAT was rejected. Paste a valid PAT and press CONNECT.');renderStatus();}
 
@@ -1135,7 +1134,7 @@ kcResize();
 
 // ---------- UI wiring ----------
 $('connect').addEventListener('click',connect);
-$('pat').addEventListener('keydown',ev=>{if(ev.key==='Enter')connect();});
+// Kipcore reads the existing Kipbots OAuth session; no second token entry is required.
 $('modeDemo').addEventListener('click',()=>switchAccount('demo'));
 $('modeReal').addEventListener('click',()=>switchAccount('real'));
 $('account').addEventListener('change',()=>switchAccount(selectedType,$('account').value));
