@@ -10,7 +10,11 @@
   ],
   "rewrites": [
     {
-      "source": "/kipbots/:path*",
+      "source": "/kipbots/preview",
+      "destination": "/kipbots/index.html"
+    },
+    {
+      "source": "/kipbots/preview/",
       "destination": "/kipbots/index.html"
     }
   ],
