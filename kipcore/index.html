@@ -277,7 +277,7 @@
 // Deriv OAuth token and account selection are read from the shared Kipbots session.
 const DERIV_APP_ID='34Q9naZkom6FvX9NFuSEI';
 const DERIV_API_BASE=/staging|localhost/i.test(window.location.hostname)?'https://staging-api.derivws.com':'https://api.derivws.com';
-let accessToken='';             // the PAT pasted by the user; held in memory only
+let accessToken='';
 const $=id=>document.getElementById(id);
 const LEGS=[{key:'buy',n:1,label:'BUY'},{key:'sell',n:2,label:'SELL'}];
 const BARRIER_TYPES=['HIGHER','LOWER','DIGITMATCH','DIGITDIFF','DIGITOVER','DIGITUNDER','ONETOUCH','NOTOUCH'];
