@@ -82,7 +82,7 @@
       "inLanguage": "en",
       "image": "https://kipcorehedging.netlify.app/og-image.png",
       "screenshot": "https://kipcorehedging.netlify.app/og-image.png",
-      "description": "Kipcore Hedging is a browser-based trading tool for Deriv Options. It connects with a Deriv Personal Access Token (PAT), submits two opposing SmartTrader orders back-to-back (BUY BOTH) with separate durations, and adds automated hedging, hedge recovery, profit and loss limits, Smart Martingale, live 1-minute candle charts and a Combined Profit Monitor for contracts opened manually on Deriv.",
+      "description": "Kipcore Hedging is a browser-based trading tool for Deriv Options. It uses the shared Kipbots Deriv OAuth session, submits two opposing SmartTrader orders back-to-back (BUY BOTH) with separate durations, and adds automated hedging, hedge recovery, profit and loss limits, Smart Martingale, live 1-minute candle charts and a Combined Profit Monitor for contracts opened manually on Deriv.",
       "featureList": [
         "Uses the shared Kipbots Deriv OAuth login",
         "BUY BOTH: submits two opposing Deriv orders back-to-back",
@@ -159,7 +159,7 @@
   <a class="kipbots-launcher" href="/kipbots/" title="Open the Deriv strategy builder">Kipbots ↗</a>
   <a href="#about">About Kipcore</a>
 </header>
-<noscript><div class="noscript-note"><strong>Kipcore Hedging needs JavaScript.</strong> Turn on JavaScript to connect your Deriv account with your Personal Access Token and use the trading tools. You can read about Kipcore Hedging <a href="#about">below</a>.</div></noscript>
+<noscript><div class="noscript-note"><strong>Kipcore Hedging needs JavaScript.</strong> Turn on JavaScript to connect through your shared Kipbots login and use the trading tools. You can read about Kipcore Hedging <a href="#about">below</a>.</div></noscript>
 <div class="top">
 <aside class="left" id="leftPanel">
   <div class="master"><strong>LOGIN</strong><input id="pat" type="text" value="Shared Kipbots login" readonly aria-label="Shared Kipbots login"></div>
@@ -185,7 +185,7 @@
   </select>
   <p id="marketState" class="market-state" role="status" hidden></p>
   <label class="testopt" for="simFail"><input type="checkbox" id="simFail"><span>Test mode: make Deriv reject the SELL leg (DEMO only, never applied on REAL)</span></label>
-  <div class="footer">Paste your Deriv Personal Access Token (PAT) and press CONNECT. The token is kept only in this page's memory and is sent only to Deriv. Every trade goes only to the account shown above; switching to REAL requires confirmation.</div>
+  <div class="footer">Kipcore uses the same Deriv login and account as Kipbots. Every trade goes only to the account shown above; switching to REAL requires confirmation.</div>
 </aside>
 <section class="trading">
   <div class="positions">
@@ -239,7 +239,7 @@
 <section class="about" id="about" aria-labelledby="aboutTitle">
   <h2 id="aboutTitle">About Kipcore Hedging — the automated Deriv hedging bot</h2>
   <p><strong>Kipcore Hedging</strong> (also known as the <strong>Kipcore trading bot</strong> or <strong>Kipcore Deriv bot</strong>) is a free, browser-based trading tool for <strong>Deriv Options</strong>. It works with the <strong>Deriv SmartTrader</strong> contract types and lets you open two opposing positions at the same moment: a BUY leg and a SELL leg, each with its own contract type, stake, barrier and duration. You can trade one hedged pair, or let Kipcore repeat pairs automatically within your own profit and loss limits.</p>
-  <p>Kipcore connects directly to Deriv's official API with your own <strong>Deriv Personal Access Token (PAT)</strong>. There is no separate sign-up. Your token stays in the page's memory only and is sent only to Deriv. It is never stored by Kipcore.</p>
+  <p>Kipcore uses the Deriv OAuth session created by Kipbots. There is one login for both tools, and the selected Deriv account is shared between them.</p>
 
   <h3>Deriv trading tools in Kipcore Hedging</h3>
   <div class="about-grid">
@@ -256,8 +256,8 @@
 
   <h3>How to use the Kipcore trading bot</h3>
   <ol>
-    <li>Create a Personal Access Token in your Deriv account settings.</li>
-    <li>Paste the token into the PAT field above and press <strong>CONNECT</strong>.</li>
+    <li>Press CONNECT. If you are not signed in, Kipcore opens Kipbots login.</li>
+    <li>Sign in once through Kipbots. You will be returned to Kipcore and connected automatically.</li>
     <li>Pick a market and symbol, then set Position #1 (BUY leg) and Position #2 (SELL leg).</li>
     <li>Press <strong>BUY BOTH</strong> for one pair, or <strong>START AUTOMATION</strong> to repeat pairs within your limits.</li>
   </ol>
@@ -274,11 +274,10 @@
 </main>
 <script>
 'use strict';
-// Authentication: Deriv Personal Access Token (PAT) + built-in Deriv App ID (Deriv-App-ID header), per the Deriv Options REST API.
-// Deriv endpoints: GET /trading/v1/options/accounts, POST /trading/v1/options/accounts/{accountId}/otp (returns the authenticated WebSocket URL).
+// Deriv OAuth token and account selection are read from the shared Kipbots session.
 const DERIV_APP_ID='34Q9naZkom6FvX9NFuSEI';
 const DERIV_API_BASE=/staging|localhost/i.test(window.location.hostname)?'https://staging-api.derivws.com':'https://api.derivws.com';
-let patToken='';             // the PAT pasted by the user; held in memory only
+let accessToken='';             // the PAT pasted by the user; held in memory only
 const $=id=>document.getElementById(id);
 const LEGS=[{key:'buy',n:1,label:'BUY'},{key:'sell',n:2,label:'SELL'}];
 const BARRIER_TYPES=['HIGHER','LOWER','DIGITMATCH','DIGITDIFF','DIGITOVER','DIGITUNDER','ONETOUCH','NOTOUCH'];
@@ -431,8 +430,8 @@ function getSharedAuth(){
 }
 async function derivApi(path,options={}){
   const auth=getSharedAuth();if(!auth)throw Object.assign(new Error('Please sign in once through Kipbots, then return here.'),{status:401});
-  patToken=auth.access_token;
-  const response=await fetch(DERIV_API_BASE+path,{...options,headers:{...(options.headers||{}),'Content-Type':'application/json','Authorization':'Bearer '+patToken}});
+  accessToken=auth.access_token;
+  const response=await fetch(DERIV_API_BASE+path,{...options,headers:{...(options.headers||{}),'Content-Type':'application/json','Authorization':'Bearer '+accessToken}});
   const text=await response.text();let data={};try{data=text?JSON.parse(text):{};}catch{data={message:text.trim()};}
   if(!response.ok){const m=(Array.isArray(data.errors)&&data.errors[0]&&data.errors[0].message)||data.error||data.message||('Deriv API error '+response.status);throw Object.assign(new Error(response.status===401?'Your Kipbots Deriv login has expired. Sign in again through Kipbots.':m),{status:response.status});}
   return data;
@@ -446,7 +445,7 @@ async function connect(){
   const auth=getSharedAuth();if(!auth){localStorage.setItem('kipcore_return_after_login','1');setStatus('Opening Kipbots login…');log('Sign in through Kipbots. You will return here automatically.');window.location.href='/kipbots/';return;}
   connecting=true;renderStatus();
   try{
-    patToken=auth.access_token;const sharedType=localStorage.getItem('account_type'),sharedLogin=localStorage.getItem('active_loginid');
+    accessToken=auth.access_token;const sharedType=localStorage.getItem('account_type'),sharedLogin=localStorage.getItem('active_loginid');
     if(sharedType==='demo'||sharedType==='real')selectedType=sharedType;if(sharedLogin)selectedAccountId=sharedLogin;
     setStatus('Using your shared Kipbots Deriv login…');await loadAccounts();
     const list=accounts.filter(a=>a.account_type===selectedType);if(!list.length)throw new Error('No '+selectedType.toUpperCase()+' Options account was returned for your Kipbots login.');
