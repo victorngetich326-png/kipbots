@@ -65,9 +65,9 @@ export default defineConfig({
     },
   },
   output: {
-    assetPrefix: isStaticBuild ? '/bot/preview/' : '/',
+    assetPrefix: isStaticBuild ? '/bot/preview/' : '/kipbots/',
     distPath: {
-      root: isStaticBuild ? 'out/preview' : 'dist',
+      root: isStaticBuild ? 'out/preview' : 'dist/kipbots',
     },
     copy: [
       {
