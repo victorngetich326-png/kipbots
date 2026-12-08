@@ -29,4 +29,4 @@ Rsbuild emits Kipbots into `dist/kipbots`; the assembly script places Kipcore at
 
 ## Important
 
-Kipcore redirects users to Kipbots for sign-in when no valid OAuth session exists, then returns them to Kipcore after authentication. Both apps share the OAuth session and selected account; they still open separate authenticated WebSocket connections. This integration does not promise profitable trades or change Deriv contract execution. Test both apps on a Deriv demo account before using a real account.
+Kipcore redirects users to Kipbots for sign-in when no valid OAuth session exists, then returns them to Kipcore after authentication. The Kipcore page reads the same `auth_info`, `active_loginid`, and `account_type` values as Kipbots. It obtains its own authenticated WebSocket connection for its trading session; it does not ask for a second token or login. This integration does not promise profitable trades or change Deriv contract execution. Test both apps on a Deriv demo account before using a real account.
